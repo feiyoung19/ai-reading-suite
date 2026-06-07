@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConceptHierarchy",
+  "description": "AI阅读套件概念层级输出格式",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["root", "nodes", "metadata"],
+  "properties": {
+    "root": {
+      "type": "object",
+      "required": ["name", "definition"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "最上位概念名称",
+          "maxLength": 100
+        },
+        "definition": {
+          "type": "string",
+          "description": "根概念一句话定义",
+          "maxLength": 200
+        },
+        "domain": {
+          "type": "string",
+          "description": "所属领域",
+          "enum": ["高等教育管理", "AI工程", "教育治理", "组织理论", "学习科学", "公共管理", "其他"]
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "description": "概念节点列表",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "level", "definition"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "节点唯一标识",
+            "pattern": "^node-[a-z0-9]{8}$"
+          },
+          "name": {
+            "type": "string",
+            "description": "概念名称",
+            "maxLength": 100
+          },
+          "type": {
+            "type": "string",
+            "description": "概念类型",
+            "enum": ["Concept", "Theory", "Method", "Tool", "Actor", "Process", "Value", "Institution", "Event", "Metric"]
+          },
+          "level": {
+            "type": "integer",
+            "description": "层级深度",
+            "enum": [1, 2, 3],
+            "minimum": 1,
+            "maximum": 3
+          },
+          "parent_id": {
+            "type": ["string", "null"],
+            "description": "父节点ID，null表示根节点直接子节点",
+            "pattern": "^node-[a-z0-9]{8}$"
+          },
+          "definition": {
+            "type": "string",
+            "description": "一句话定义",
+            "maxLength": 200
+          },
+          "examples": {
+            "type": "array",
+            "description": "来自材料的具体例子",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "maxItems": 5
+          },
+          "practice_mapping": {
+            "type": "object",
+            "description": "与用户的实践映射",
+            "properties": {
+              "project": {
+                "type": "string",
+                "description": "关联项目"
+              },
+              "scenario": {
+                "type": "string",
+                "description": "应用场景描述"
+              },
+              "action": {
+                "type": "string",
+                "description": "可执行行动"
+              },
+              "risk": {
+                "type": "string",
+                "description": "实施风险"
+              }
+            }
+          },
+          "ontology_dimension": {
+            "type": "string",
+            "description": "五维本体映射",
+            "enum": ["价值", "主体", "客体", "过程", "关系", "未分类"]
+          },
+          "confidence": {
+            "type": "number",
+            "description": "AI提取置信度",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "status": {
+            "type": "string",
+            "description": "用户确认状态",
+            "enum": ["confirmed", "pending", "rejected"],
+            "default": "pending"
+          },
+          "source_quote": {
+            "type": "string",
+            "description": "原文引用支撑",
+            "maxLength": 500
+          },
+          "related_nodes": {
+            "type": "array",
+            "description": "关联节点ID",
+            "items": {
+              "type": "string",
+              "pattern": "^node-[a-z0-9]{8}$"
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "概念关系列表",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "relation"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "源节点ID",
+            "pattern": "^node-[a-z0-9]{8}$"
+          },
+          "to": {
+            "type": "string",
+            "description": "目标节点ID",
+            "pattern": "^node-[a-z0-9]{8}$"
+          },
+          "relation": {
+            "type": "string",
+            "description": "关系类型",
+            "enum": ["is_a", "part_of", "applies_to", "contradicts", "evolves_from", "enables", "restricts", "similar_to", "causes", "requires"]
+          },
+          "evidence": {
+            "type": "string",
+            "description": "关系证据",
+            "maxLength": 300
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["material_title", "material_source", "generated_at"],
+      "properties": {
+        "material_title": {
+          "type": "string",
+          "description": "材料标题"
+        },
+        "material_source": {
+          "type": "string",
+          "description": "材料出处"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "生成时间"
+        },
+        "total_nodes": {
+          "type": "integer",
+          "description": "总节点数"
+        },
+        "max_depth": {
+          "type": "integer",
+          "description": "最大层级深度",
+          "maximum": 4
+        },
+        "domain": {
+          "type": "string",
+          "description": "所属领域"
+        },
+        "ai_confidence": {
+          "type": "number",
+          "description": "整体置信度",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

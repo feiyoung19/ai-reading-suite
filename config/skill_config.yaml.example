@@ -1,0 +1,102 @@
+# AI-Enhanced Reading Suite 配置文件模板
+# 复制此文件: cp config/skill_config.yaml.example config/skill_config.yaml
+# 然后填入您的实际值。真实配置文件不会被 Git 追踪。
+
+# CogMem-Pro 记忆系统配置
+cogmem:
+  # API 端点 (留空则仅使用本地文件存储)
+  api_endpoint: ""
+  api_key: ""
+
+  # 本地存储目录
+  memory_dir: "./cogmem/reading"
+
+  # 遗忘曲线配置
+  forgetting_curve:
+    default_intervals: ["1d", "3d", "7d", "30d", "90d"]
+    importance_threshold: 0.7
+
+# 知识图谱配置
+knowledge_graph:
+  # SPARQL 端点
+  endpoint: "http://localhost:3030/edu-ontology"
+
+  # 图名称
+  graph_name: "http://your-ontology.edu"
+
+  # 认证信息
+  username: ""
+  password: ""
+
+  # 本体命名空间
+  ontology_namespace: "edu"
+
+  # 五维本体维度
+  dimensions:
+    - "价值"
+    - "主体"
+    - "客体"
+    - "过程"
+    - "关系"
+
+# Anki 配置
+anki:
+  # 默认牌组
+  deck_name: "AI阅读::默认"
+
+  # 导出目录
+  export_dir: "./output/anki"
+
+  # 卡片类型
+  card_types:
+    concept:
+      enabled: true
+      priority_default: 3
+    relation:
+      enabled: true
+      priority_default: 3
+    scenario:
+      enabled: true
+      priority_default: 2
+    critical:
+      enabled: true
+      priority_default: 2
+
+# LLM 配置 (用于本地 Ollama)
+llm:
+  base_url: "http://localhost:11434"
+  model: "qwen2.5:14b"
+  temperature: 0.3
+  max_tokens: 4096
+
+# 用户身份配置
+user_context:
+  identity: ""
+
+  # 当前活跃项目
+  current_projects: []
+
+  # 知识框架
+  ontology_framework: "五维本体"
+
+  # 知识领域
+  knowledge_base: []
+
+# 流水线配置
+pipeline:
+  output_dir: "./output"
+  modes:
+    socratic:
+      default_depth: "精读"
+      max_turns: 6
+    concept:
+      max_nodes: 20
+      max_depth: 4
+    redteam:
+      dimensions:
+        - "证据强度"
+        - "隐含假设"
+        - "选择性偏差"
+        - "可操作性"
+        - "体系冲突"
+        - "时效边界"

@@ -1,0 +1,420 @@
+# CogMem-Pro 阅读会话记忆结构
+# 版本: v1.0.0
+# 兼容: CogMem-Pro v0.1.2+
+
+ReadingSession:
+  type: object
+  required:
+    - memory_id
+    - timestamp
+    - memory_type
+    - content
+    - embedding_context
+  properties:
+    memory_id:
+      type: string
+      pattern: "^read-[0-9]{8}-[a-z0-9]{6}$"
+      description: "唯一标识符，格式: read-YYYYMMDD-随机6位"
+      example: "read-20260606-a3f7d2"
+
+    timestamp:
+      type: string
+      format: date-time
+      description: "ISO 8601格式，带时区"
+      example: "2026-06-06T16:03:00+08:00"
+
+    memory_type:
+      type: string
+      enum: [reading_session]
+      description: "固定值，用于CogMem-Pro记忆分类和检索"
+
+    version:
+      type: string
+      default: "1.0.0"
+      description: "Schema版本号"
+
+    importance:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: |
+        综合重要性评分，由以下公式计算：
+        importance = (材料权威性 × 0.3) + (用户投入时间 × 0.2) + 
+                     (实践关联度 × 0.3) + (概念新颖度 × 0.2)
+      example: 0.85
+
+    forgetting_curve:
+      type: object
+      required:
+        - review_at
+      properties:
+        review_at:
+          type: array
+          items:
+            type: string
+            pattern: "^\+[0-9]+[dwm]$"
+            description: "相对时间，d=天, w=周, m=月"
+          default: ["+1d", "+3d", "+7d", "+30d", "+90d"]
+          example: ["+1d", "+3d", "+7d", "+30d", "+90d"]
+
+        context_trigger:
+          type: array
+          items:
+            type: string
+          description: "触发记忆唤醒的情境关键词，当用户提及这些词时自动推送"
+          example: ["教务数据治理", "AI+HI汇报", "排课优化"]
+
+        last_reviewed:
+          type: string
+          format: date-time
+          description: "上次复习时间"
+
+        review_count:
+          type: integer
+          minimum: 0
+          description: "已复习次数"
+          default: 0
+
+    content:
+      type: object
+      required:
+        - material
+        - core_thesis
+      properties:
+        material:
+          type: object
+          required:
+            - title
+            - type
+          properties:
+            title:
+              type: string
+              maxLength: 200
+              description: "材料标题"
+
+            type:
+              type: string
+              enum: [classic, technical, policy, case_study, paper, news, book]
+              description: |
+                classic: 经典著作
+                technical: 技术文档/手册
+                policy: 政策文件/规范
+                case_study: 案例研究
+                paper: 学术论文
+                news: 新闻/行业动态
+                book: 一般书籍
+
+            source:
+              type: string
+              description: "出处信息（作者、出版年、期刊、URL等）"
+
+            url:
+              type: string
+              format: uri
+              description: "可选链接"
+
+            doi:
+              type: string
+              description: "学术论文DOI"
+
+            isbn:
+              type: string
+              description: "书籍ISBN"
+
+            chapter:
+              type: string
+              description: "章节信息"
+
+            pages:
+              type: string
+              description: "页码范围"
+
+        core_thesis:
+          type: string
+          maxLength: 500
+          description: "用户确认后的核心论点，200字以内最佳"
+
+        key_quotes:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+                description: "原文引用"
+              page:
+                type: string
+                description: "页码"
+              context:
+                type: string
+                description: "上下文说明"
+          description: "关键原文引用，用于后续写作引用"
+
+        concept_hierarchy:
+          type: object
+          required:
+            - root
+            - nodes
+          properties:
+            root:
+              type: string
+              description: "最上位概念"
+
+            nodes:
+              type: array
+              items:
+                type: object
+                required:
+                  - name
+                  - type
+                  - level
+                  - definition
+                properties:
+                  name:
+                    type: string
+                    description: "概念名称"
+
+                  type:
+                    type: string
+                    enum: [Concept, Theory, Method, Tool, Actor, Process, Value, Institution]
+                    description: "概念类型"
+
+                  level:
+                    type: integer
+                    enum: [1, 2, 3]
+                    description: |
+                      1: 上位概念（更抽象）
+                      2: 同位概念（同一层级）
+                      3: 下位概念（更具体）
+
+                  parent:
+                    type: string
+                    description: "父概念名称"
+
+                  definition:
+                    type: string
+                    maxLength: 200
+                    description: "一句话定义"
+
+                  examples:
+                    type: array
+                    items:
+                      type: string
+                    description: "来自材料的具体例子"
+
+                  practice_mapping:
+                    type: string
+                    description: "与用户的实践映射"
+
+                  ontology_dimension:
+                    type: string
+                    enum: [价值, 主体, 客体, 过程, 关系, 未分类]
+                    description: "五维本体映射"
+
+                  confidence:
+                    type: number
+                    minimum: 0
+                    maximum: 1
+                    description: "AI对该概念提取的置信度"
+
+                  status:
+                    type: string
+                    enum: [confirmed, pending, rejected]
+                    description: "用户确认状态"
+
+        practice_mappings:
+          type: array
+          items:
+            type: object
+            required:
+              - project
+              - mapping
+            properties:
+              project:
+                type: string
+                description: "关联项目名"
+
+              mapping:
+                type: string
+                description: "具体映射描述"
+
+              concept:
+                type: string
+                description: "映射的核心概念"
+
+              scenario:
+                type: string
+                description: "应用场景"
+
+              action:
+                type: string
+                description: "可执行的行动"
+
+              risk:
+                type: string
+                description: "实施风险"
+
+              status:
+                type: string
+                enum: [待验证, 已验证, 已实施, 已放弃]
+                description: "实施状态"
+
+              priority:
+                type: string
+                enum: [P0, P1, P2, P3]
+                description: "优先级"
+
+        critical_reflections:
+          type: array
+          items:
+            type: object
+            required:
+              - dimension
+              - insight
+            properties:
+              dimension:
+                type: string
+                enum: [证据强度, 隐含假设, 选择性偏差, 可操作性, 体系冲突, 时效边界, 其他]
+                description: "批判维度"
+
+              insight:
+                type: string
+                description: "批判性发现"
+
+              severity:
+                type: string
+                enum: [low, medium, high]
+                description: "严重程度"
+
+              status:
+                type: string
+                enum: [待验证, 已接受, 已反驳, 已调和]
+                description: "处理状态"
+
+              evidence:
+                type: string
+                description: "支持批判的证据"
+
+        anki_cards:
+          type: array
+          items:
+            type: object
+            properties:
+              guid:
+                type: string
+                description: "卡片唯一ID"
+              type:
+                type: string
+                enum: [概念卡, 关系卡, 情境卡, 批判卡]
+              front:
+                type: string
+                description: "卡片正面"
+              back:
+                type: string
+                description: "卡片背面"
+              tags:
+                type: string
+                description: "Anki标签"
+              deck:
+                type: string
+                description: "所属牌组"
+          description: "生成的Anki卡片预览"
+
+    embedding_context:
+      type: string
+      maxLength: 1000
+      description: |
+        用于向量检索的富文本摘要。
+        必须包含：核心论点、关键概念、实践场景、批判发现。
+        避免使用代词，使用完整概念名。
+        示例："西蒙管理行为第5章有限理性理论。
+        核心：决策者因认知限制追求满意解而非最优解。
+        关键概念：有限理性、满意性原则、抱负水平、启发式搜索。
+        实践：教务排课中将目标从最优改为满意，设定阈值。
+        批判：AI时代该理论是否仍然适用？"
+
+    relations:
+      type: object
+      properties:
+        related_memories:
+          type: array
+          items:
+            type: string
+            pattern: "^mem-[0-9]{8}-[a-z0-9]{6}$"
+          description: "关联的记忆ID列表"
+
+        related_kg_nodes:
+          type: array
+          items:
+            type: string
+            pattern: "^kg:[A-Za-z]+/.+$"
+          description: "关联的知识图谱节点"
+          example: ["kg:Concept/有限理性", "kg:Theory/组织决策理论"]
+
+        related_projects:
+          type: array
+          items:
+            type: string
+          description: "关联的项目名"
+
+        related_skills:
+          type: array
+          items:
+            type: string
+          description: "使用的技能ID"
+          example: ["ai-reading-suite/socratic_reader"]
+
+        related_people:
+          type: array
+          items:
+            type: string
+          description: "关联的人物（作者、讨论者）"
+
+    metadata:
+      type: object
+      properties:
+        reading_duration:
+          type: string
+          description: "阅读时长"
+          example: "30分钟"
+
+        interaction_turns:
+          type: integer
+          description: "AI交互轮数"
+
+        user_satisfaction:
+          type: string
+          enum: [高, 中, 低]
+          description: "用户满意度反馈"
+
+        ai_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: "AI对理解准确性的自评"
+
+        processing_mode:
+          type: string
+          enum: [标准深度, 快速概览, 批判优先, 自定义]
+          description: "处理模式"
+
+        material_length:
+          type: integer
+          description: "材料字数"
+
+        extracted_concepts:
+          type: integer
+          description: "提取的概念数量"
+
+        generated_cards:
+          type: integer
+          description: "生成的Anki卡片数量"
+
+        has_red_team:
+          type: boolean
+          description: "是否进行了对抗性分析"
+
+        completion_status:
+          type: string
+          enum: [进行中, 已完成, 已中断]
+          description: "完成状态"

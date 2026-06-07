@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+output/
+cogmem/
+logs/
+*.log
+
+# Config (may contain sensitive info)
+config/skill_config.yaml
+!config/skill_config.yaml.example
+
+# Data
+*.csv
+*.json
+*.yaml
+!schemas/*.yaml
+!schemas/*.json
+!config/*.yaml
+!examples/*.md
+
+# Re-exclude real config (overrides !config/*.yaml above; only the .example template is committed)
+config/skill_config.yaml

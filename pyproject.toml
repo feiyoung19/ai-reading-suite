@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-reading-suite"
+version = "1.0.0"
+description = "AI-Enhanced Reading Suite: 将阅读材料转化为 Anki 卡片、知识图谱节点和 CogMem-Pro 记忆对象"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "AI-Reading-Suite Team" }]
+keywords = ["skill", "reading", "anki", "knowledge-graph", "sparql", "cogmem"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Other/Nonlisted Topic",
+]
+dependencies = [
+    "pyyaml>=6.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+kg = ["rdflib>=7.0.0", "SPARQLWrapper>=2.0.0"]
+pdf = ["pypdf>=4.0.0"]
+docx = ["python-docx>=1.1.0"]
+all = ["rdflib>=7.0.0", "SPARQLWrapper>=2.0.0", "pypdf>=4.0.0", "python-docx>=1.1.0"]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "black>=24.0.0",
+    "mypy>=1.8.0",
+    "types-PyYAML>=6.0",
+    "types-requests>=2.31",
+]
+
+[project.scripts]
+ai-reading-pipeline = "tools.reading_pipeline:main"
+ai-reading-anki = "tools.anki_generator:main"
+ai-reading-memory = "tools.memory_writer:main"
+ai-reading-kg = "tools.kg_mapper:main"
+
+[project.urls]
+Repository = "https://github.com/feiyoung19/ai-reading-suite"
+Issues = "https://github.com/feiyoung19/ai-reading-suite/issues"
+
+[tool.setuptools.packages.find]
+include = ["tools*"]
+exclude = ["tests*", "examples*", "cogmem*", "output*"]
+
+[tool.setuptools.package-data]
+tools = ["../prompts/*.md", "../schemas/*.yaml", "../schemas/*.json"]
+
+[tool.black]
+line-length = 88
+target-version = ["py39", "py310", "py311", "py312"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"
+filterwarnings = [
+    "ignore::DeprecationWarning:pytest_asyncio.*",
+]

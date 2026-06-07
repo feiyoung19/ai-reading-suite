@@ -1,0 +1,204 @@
+# 知识图谱映射Schema
+# 版本: v1.0.0
+# 兼容: 五维本体框架
+
+KGMapping:
+  type: object
+  required:
+    - reading_session_id
+    - new_nodes
+    - new_edges
+  properties:
+    reading_session_id:
+      type: string
+      pattern: "^read-[0-9]{8}-[a-z0-9]{6}$"
+      description: "关联的阅读会话ID"
+
+    ontology_framework:
+      type: string
+      default: "五维本体"
+      description: "使用的本体框架"
+
+    new_nodes:
+      type: array
+      description: "新增知识图谱节点"
+      items:
+        type: object
+        required:
+          - uri
+          - label
+          - type
+        properties:
+          uri:
+            type: string
+            pattern: "^edu:[A-Za-z]+_[a-z0-9-]+$"
+            description: "节点URI"
+            example: "edu:Concept_有限理性"
+
+          label:
+            type: string
+            description: "节点标签（中文）"
+            maxLength: 100
+
+          type:
+            type: string
+            enum: [Concept, Theory, Method, Tool, Actor, Process, Value, Institution, Project, Source]
+            description: "节点类型"
+
+          ontology_dimension:
+            type: string
+            enum: [价值, 主体, 客体, 过程, 关系, 未分类]
+            description: "五维本体维度映射"
+
+          definition:
+            type: string
+            description: "定义"
+            maxLength: 500
+
+          source_uri:
+            type: string
+            description: "定义来源URI"
+
+          confidence:
+            type: number
+            minimum: 0
+            maximum: 1
+            description: "置信度"
+
+          status:
+            type: string
+            enum: [draft, confirmed, deprecated, contested]
+            description: "状态"
+
+          aliases:
+            type: array
+            items:
+              type: string
+            description: "别名/同义词"
+
+    new_edges:
+      type: array
+      description: "新增知识图谱关系"
+      items:
+        type: object
+        required:
+          - from
+          - to
+          - relation
+        properties:
+          from:
+            type: string
+            description: "源节点URI"
+
+          to:
+            type: string
+            description: "目标节点URI"
+
+          relation:
+            type: string
+            enum:
+              - is_a
+              - part_of
+              - applies_to
+              - contradicts
+              - evolves_from
+              - enables
+              - restricts
+              - similar_to
+              - causes
+              - requires
+              - defined_in
+              - authored_by
+              - reviews
+              - implements
+            description: "关系类型"
+
+          evidence:
+            type: string
+            description: "关系证据"
+            maxLength: 500
+
+          confidence:
+            type: number
+            minimum: 0
+            maximum: 1
+
+          weight:
+            type: number
+            minimum: 0
+            maximum: 1
+            description: "关系权重"
+
+    conflicts:
+      type: array
+      description: "发现的冲突"
+      items:
+        type: object
+        properties:
+          node_uri:
+            type: string
+            description: "冲突节点URI"
+
+          existing_node_uri:
+            type: string
+            description: "已有节点URI"
+
+          conflict_type:
+            type: string
+            enum:
+              - 同名不同义
+              - 同义不同名
+              - 范畴冲突
+              - 时效冲突
+              - 定义冲突
+            description: "冲突类型"
+
+          description:
+            type: string
+            description: "冲突描述"
+
+          resolution:
+            type: string
+            enum:
+              - 合并
+              - 区分
+              - 更新
+              - 待确认
+            description: "建议解决方案"
+
+          user_decision:
+            type: string
+            description: "用户决策"
+
+    sparql_statements:
+      type: array
+      description: "生成的SPARQL插入语句"
+      items:
+        type: string
+        description: "SPARQL INSERT DATA语句"
+
+    metadata:
+      type: object
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+
+        total_nodes:
+          type: integer
+
+        total_edges:
+          type: integer
+
+        total_conflicts:
+          type: integer
+
+        ai_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+
+        graph_name:
+          type: string
+          description: "目标图谱名称"
+          example: "http://your-ontology.edu"

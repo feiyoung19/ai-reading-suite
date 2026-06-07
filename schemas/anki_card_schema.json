@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnkiCardSet",
+  "description": "AI阅读套件Anki卡片集Schema",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["deck_name", "cards", "metadata"],
+  "properties": {
+    "deck_name": {
+      "type": "string",
+      "description": "Anki牌组名称",
+      "pattern": "^AI阅读::.+$",
+      "default": "AI阅读::默认"
+    },
+    "cards": {
+      "type": "array",
+      "description": "卡片列表",
+      "items": {
+        "type": "object",
+        "required": ["guid", "type", "front", "back"],
+        "properties": {
+          "guid": {
+            "type": "string",
+            "description": "全局唯一标识符",
+            "pattern": "^[crsx]-[a-z0-9]{8}$"
+          },
+          "type": {
+            "type": "string",
+            "description": "卡片类型",
+            "enum": ["概念卡", "关系卡", "情境卡", "批判卡"]
+          },
+          "front": {
+            "type": "string",
+            "description": "卡片正面（HTML格式）",
+            "maxLength": 2000
+          },
+          "back": {
+            "type": "string",
+            "description": "卡片背面（HTML格式）",
+            "maxLength": 5000
+          },
+          "tags": {
+            "type": "string",
+            "description": "Anki标签，空格分隔",
+            "maxLength": 500
+          },
+          "reading_session_id": {
+            "type": "string",
+            "description": "关联的阅读会话ID",
+            "pattern": "^read-[0-9]{8}-[a-z0-9]{6}$"
+          },
+          "concept_id": {
+            "type": "string",
+            "description": "关联的概念节点ID",
+            "pattern": "^node-[a-z0-9]{8}$"
+          },
+          "review_priority": {
+            "type": "integer",
+            "description": "复习优先级 1-5",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "description": "首次复习日期"
+          },
+          "interval_days": {
+            "type": "array",
+            "description": "间隔重复天数序列",
+            "items": {
+              "type": "integer"
+            },
+            "default": [1, 3, 7, 30, 90]
+          },
+          "source": {
+            "type": "string",
+            "description": "材料来源"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "total_cards": {
+          "type": "integer",
+          "description": "总卡片数"
+        },
+        "concept_cards": {
+          "type": "integer",
+          "description": "概念卡数量"
+        },
+        "relation_cards": {
+          "type": "integer",
+          "description": "关系卡数量"
+        },
+        "scenario_cards": {
+          "type": "integer",
+          "description": "情境卡数量"
+        },
+        "critical_cards": {
+          "type": "integer",
+          "description": "批判卡数量"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "material_title": {
+          "type": "string"
+        },
+        "export_format": {
+          "type": "string",
+          "enum": ["csv", "json", "apkg"],
+          "default": "csv"
+        }
+      }
+    }
+  }
+}
